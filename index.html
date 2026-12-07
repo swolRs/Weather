@@ -23,7 +23,7 @@
   --bg:#0a121b; --glass:rgba(10,18,28,.66); --glass-strong:rgba(10,18,28,.88); --line:rgba(255,255,255,.13);
   --surface-2:rgba(255,255,255,.07); --ink:#e8eff6; --muted:#9db0c3;
   --accent:#4fa3ff; --accent-ink:#04101c; --warm:#ffb454; --rain:#5cc8ff; --danger:#ff7a6b;
-  --cl:#a9bccf; --cl2:#d5e1ee; --moon:#cdd9e8; --flake:#eaf5ff; --dim:#2a3a4b;
+  --cl:#a9bccf; --cl2:#d5e1ee; --moon:#cdd9e8; --flake:#eaf5ff; --dim:#2a3a4b; --alert-bg:rgba(150,30,22,.86);
   --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --font-display:"Space Grotesk","Inter",system-ui,sans-serif;
   --vis:260px; --full:600px;
@@ -33,7 +33,7 @@ html[data-theme="light"]{
   --bg:#eef3f8; --glass:rgba(255,255,255,.72); --glass-strong:rgba(255,255,255,.92); --line:rgba(10,30,50,.14);
   --surface-2:rgba(10,30,50,.06); --ink:#0f1d2b; --muted:#51657a;
   --accent:#0b6fd6; --accent-ink:#ffffff; --warm:#d98200; --rain:#0a87c4; --danger:#c63b2b;
-  --cl:#8fa3b8; --cl2:#b9c8d8; --moon:#6f87a3; --flake:#7fb3e8; --dim:#c9d5e2;
+  --cl:#8fa3b8; --cl2:#b9c8d8; --moon:#6f87a3; --flake:#7fb3e8; --dim:#c9d5e2; --alert-bg:rgba(198,59,43,.95);
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -181,6 +181,25 @@ details.card>summary{cursor:pointer;font-family:var(--font-display);font-size:12
 
 footer.credits{color:var(--muted);font-size:12px;line-height:1.6}
 
+/* alert bar, tap card */
+.alertbar{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:16px;background:var(--alert-bg);border:1px solid var(--danger);color:#fff;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(0,0,0,.3);transition:opacity .2s}
+.ab-main{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left;color:#fff}
+.ab-main b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-main span{font-size:12px;opacity:.88}
+.ab-btn{flex:none;border:1px solid rgba(255,255,255,.65);border-radius:10px;padding:7px 11px;font-weight:600;font-size:13px;color:#fff}
+.s-full .alertbar{opacity:0;pointer-events:none}
+.tapcard{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));max-width:616px;margin:0 auto;bottom:calc(var(--vis) + 26px);z-index:600;max-height:42dvh;overflow-y:auto;border-radius:20px;padding:12px 14px;transition:bottom .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.dragging .tapcard{transition:none!important}
+.s-full .tapcard{opacity:0;pointer-events:none}
+.card-open .player,.card-open .fab{opacity:0;pointer-events:none}
+.tc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.tc-head button{width:32px;height:32px;border-radius:50%;color:var(--muted);font-size:16px}
+.tc-item{border-top:1px solid var(--line);padding:8px 0}
+.tc-item summary{cursor:pointer;font-weight:600;list-style-position:inside}
+.tc-item summary small{font-weight:400;color:var(--muted);margin-left:6px}
+.tc-item p{margin:8px 0 0;font-size:13px;white-space:pre-wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+
 /* modals */
 .modal{position:fixed;inset:0;background:rgba(3,8,14,.62);z-index:2000;display:flex;justify-content:center;align-items:flex-start;
   padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -199,6 +218,12 @@ footer.credits{color:var(--muted);font-size:12px;line-height:1.6}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 4px;border-top:1px solid var(--line)}
 .srow>span{display:flex;flex-direction:column;gap:2px;min-width:0}
 .srow small{color:var(--muted);font-size:12px;font-weight:400}
+.srow select,.srow input[type=time]{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:56%}
+.srow input[type=range]{width:50%;accent-color:var(--accent)}
+.srow .pair{display:flex;gap:8px;align-items:center;flex:1;justify-content:flex-end;min-width:0}
+.srow .pair select{max-width:none;min-width:0;flex:1}
+#alertSheet .panel{overflow-y:auto}
+#alertSheet .note{margin:2px 4px}
 .seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
 .seg button{padding:8px 12px;font-size:14px;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
@@ -230,6 +255,7 @@ svg.ico{display:block}
   </div>
   <div class="rchips" id="rsrcs" role="radiogroup" aria-label="Radar data source"></div>
   <div class="status glass" id="radarStatus"></div>
+  <div class="alertbar" id="alertbar" role="alert" hidden></div>
 </div></header>
 
 <div class="fab glass" id="fab">
@@ -246,6 +272,8 @@ svg.ico{display:block}
   </div>
   <button class="rbtn" id="refresh" aria-label="Refresh radar"><svg class="l" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
 </div>
+
+<div class="tapcard glass" id="tapCard" hidden></div>
 
 <section class="sheet" id="sheet" aria-label="Forecast">
   <div class="grab" id="grab">
@@ -270,7 +298,7 @@ svg.ico{display:block}
     <details class="card" id="cmp"><summary>Compare models</summary><div id="cmpBody"></div></details>
     <footer class="credits">
       Forecasts: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a> and the <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>.
-      Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Weather data by RainViewer</a> and <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa Environmental Mesonet (NOAA NEXRAD)</a>.
+      Radar: <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">Weather data by RainViewer</a> and <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">Iowa Environmental Mesonet (NOAA NEXRAD and MRMS)</a>.
       Map &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.
     </footer>
   </div>
@@ -289,7 +317,32 @@ svg.ico{display:block}
     <div class="srow"><span>Units</span><div class="seg" id="segUnit"><button data-unit="F">°F · mph</button><button data-unit="C">°C · km/h</button></div></div>
     <div class="srow"><span>Theme</span><div class="seg" id="segTheme"><button data-theme-set="auto">Auto</button><button data-theme-set="dark">Dark</button><button data-theme-set="light">Light</button></div></div>
     <label class="srow" for="saverChk"><span>Data saver<small>Fewer radar frames, standard tiles, no automatic refresh.</small></span><input type="checkbox" class="sw" id="saverChk"></label>
+    <div class="srow"><span>Alert sounds<small>Sound for warnings at your location or on the map.</small></span><button class="btn" id="openAlertCfg">Set up</button></div>
     <div class="row"><button class="btn fill" id="closeSet">Done</button></div>
+  </div>
+</div>
+<div class="modal" id="alertSheet" hidden>
+  <div class="panel" role="dialog" aria-label="Alert sounds">
+    <h3>Alert sounds</h3>
+    <label class="srow" for="a_on"><span>Audible alerts<small>Master switch for every alert sound.</small></span><input type="checkbox" class="sw" id="a_on" data-ak="on"></label>
+    <label class="srow" for="a_enter"><span>When I'm inside an alert area<small>Plays for the place shown at the top of the app.</small></span><input type="checkbox" class="sw" id="a_enter" data-ak="enter"></label>
+    <label class="srow" for="a_tap"><span>When I tap an alert area<small>Plays when you tap a shaded warning on the radar.</small></span><input type="checkbox" class="sw" id="a_tap" data-ak="tap"></label>
+    <div class="srow"><span><label for="a_level">Alert level</label></span>
+      <select id="a_level" data-ak="level"><option value="warnings">Warnings only</option><option value="watches">Warnings and watches</option><option value="all">All alerts</option></select></div>
+    <div class="srow"><span><label for="a_sound">Sound</label></span>
+      <div class="pair"><select id="a_sound" data-ak="sound"></select><button class="btn" id="a_prev">Play</button></div></div>
+    <div class="srow"><span><label for="a_vol">Volume</label></span><input type="range" id="a_vol" min="10" max="100" step="5" data-ak="vol"></div>
+    <div class="srow"><span><label for="a_repeat">Repeat</label><small>Keeps sounding until you tap Silence.</small></span>
+      <select id="a_repeat" data-ak="repeat" data-num="1"><option value="0">Play once</option><option value="1">Every 1 minute</option><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option></select></div>
+    <div class="srow"><span><label for="a_check">Check for alerts</label><small>More often uses a little more data.</small></span>
+      <select id="a_check" data-ak="checkMin" data-num="1"><option value="1">Every 1 minute</option><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option></select></div>
+    <label class="srow" for="a_urgent"><span>Siren for tornado warnings<small>Always uses the siren, even with another sound chosen.</small></span><input type="checkbox" class="sw" id="a_urgent" data-ak="urgent"></label>
+    <label class="srow" for="a_quiet"><span>Quiet hours<small>Mutes alert sounds except tornado warnings.</small></span><input type="checkbox" class="sw" id="a_quiet" data-ak="quiet"></label>
+    <div class="srow"><span><label for="a_qs">From / to</label></span><div class="pair"><input type="time" id="a_qs" data-ak="qStart"><input type="time" id="a_qe" data-ak="qEnd" aria-label="Quiet hours end"></div></div>
+    <label class="srow" for="a_areas"><span>Show alert areas on radar<small>Shades warning polygons you can tap. Uses extra data in severe weather.</small></span><input type="checkbox" class="sw" id="a_areas" data-ak="showAreas"></label>
+    <label class="srow" for="a_awake"><span>Keep screen on while open<small>Helps alerts keep sounding if you prop the phone up.</small></span><input type="checkbox" class="sw" id="a_awake" data-ak="keepAwake"></label>
+    <p class="note">Sounds only play while Isobar is open with the screen on, and iPhone may mute them if the ringer switch is on silent. Alerts while the app is closed or the phone is locked would need push notifications, which this version can't send.</p>
+    <div class="row"><button class="btn fill" id="closeAlertCfg">Done</button></div>
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
@@ -317,7 +370,9 @@ var S={
   saver:store.get("saver",false),
   sheet:store.get("sheet","half"),
   recents:store.get("recents",[]),
-  saved:store.get("saved",[])
+  saved:store.get("saved",[]),
+  alert:Object.assign({on:true,enter:true,tap:true,level:"warnings",sound:"alarm",vol:0.8,repeat:5,checkMin:2,urgent:true,
+    quiet:false,qStart:"22:00",qEnd:"07:00",showAreas:true,keepAwake:false},store.get("alert",{}))
 };
 if(["collapsed","half","full"].indexOf(S.sheet)<0)S.sheet="half";
 var FC=null,ALERTS=[],AIR=null,reqId=0,fcAt=0;
@@ -338,7 +393,8 @@ var CMP=[
 ];
 var RADARS=[
   {id:"rv",label:"RainViewer",note:"Worldwide radar, about 5 minute updates."},
-  {id:"noaa",label:"NOAA NEXRAD (US)",note:"Sharper U.S. radar covering the last hour."}
+  {id:"noaa",label:"NOAA NEXRAD (US)",note:"Sharper U.S. radar covering the last hour."},
+  {id:"mrms",label:"MRMS (US)",note:"NOAA's Multi-Radar Multi-Sensor mosaic: all U.S. radars merged and quality checked. Last hour in 10 minute steps."}
 ];
 
 /* ---------- theme ---------- */
@@ -470,7 +526,9 @@ function loadAlerts(id){
     var rank={Extreme:0,Severe:1,Moderate:2,Minor:3};
     ALERTS=(j.features||[]).map(function(f){return f.properties}).sort(function(a,b){return (rank[a.severity]==null?4:rank[a.severity])-(rank[b.severity]==null?4:rank[b.severity])}).slice(0,5);
     renderAlerts();
-  }).catch(function(){if(id===reqId){ALERTS=[];renderAlerts()}});
+    var feats=j.features||[];
+    AL.checkedAt=Date.now();AL.raw=feats;evalPoint(feats);soundDue();loadMineZones(feats);
+  }).catch(function(){});
 }
 function loadAir(id){
   getJSON("https://air-quality-api.open-meteo.com/v1/air-quality?latitude="+S.loc.lat+"&longitude="+S.loc.lon+"&current=us_aqi,pm2_5").then(function(j){
@@ -534,7 +592,6 @@ function loadForecast(){
   var c=store.get("fc",null);
   if(!FC&&c&&c.key===fcKey()&&c.data)renderForecast(c.data,c.t,true);
   $("#peek").classList.add("stale");$("#fcwrap").classList.add("stale");
-  ALERTS=[];renderAlerts();
   var p=srcMeta().kind==="nws"?loadNWS():loadOM();
   p.then(function(d){
     if(id!==reqId)return;
@@ -610,6 +667,202 @@ function renderCmp(){
     '<p class="note">'+esc(sum)+'</p>';
 }
 
+/* ---------- audible alerts ---------- */
+var AL={heard:store.get("alHeard",{}),mine:[],raw:[],checkedAt:0};
+var WARN={feats:[],layer:null,at:0},MINE=[],ZONES={};
+var actx=null;
+function tone(c,t,f,d,type,v,f2){
+  var o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(v,0.001),t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+0.05);
+}
+var SOUNDS={
+  alarm:{label:"Two-tone alarm",play:function(c,t,v){for(var i=0;i<4;i++){tone(c,t+i*0.5,880,0.24,"square",v*0.45);tone(c,t+i*0.5+0.25,660,0.24,"square",v*0.45)}}},
+  siren:{label:"Siren",play:function(c,t,v){for(var i=0;i<3;i++)tone(c,t+i*0.9,600,0.9,"sawtooth",v*0.5,1200)}},
+  beeps:{label:"Beeps",play:function(c,t,v){for(var i=0;i<3;i++)tone(c,t+i*0.28,1000,0.18,"square",v*0.45)}},
+  chime:{label:"Chime",play:function(c,t,v){tone(c,t,988,0.9,"sine",v);tone(c,t+0.35,740,1.1,"sine",v)}},
+  ping:{label:"Soft ping",play:function(c,t,v){tone(c,t,1320,0.6,"sine",v*0.8)}}
+};
+function audioRunning(){return !!(actx&&actx.state==="running")}
+function unlockAudio(){
+  if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{actx=new AC()}catch(e){return}}
+  if(actx.state==="running")return;
+  try{
+    var r=actx.resume();
+    var b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);
+    if(r&&r.then)r.then(afterUnlock).catch(function(){});
+  }catch(e){}
+}
+function afterUnlock(){if(audioRunning()){soundDue();renderAlertBar()}}
+function ensureAudio(cb){
+  unlockAudio();
+  if(audioRunning())return cb(true);
+  if(!actx)return cb(false);
+  try{actx.resume().then(function(){cb(audioRunning())}).catch(function(){cb(false)})}catch(e){cb(false)}
+}
+["pointerdown","touchend","click","keydown"].forEach(function(ev){document.addEventListener(ev,unlockAudio,{passive:true})});
+function playSound(name,vol,force){
+  if(!force&&!S.alert.on)return false;
+  if(!audioRunning())return false;
+  var def=SOUNDS[name]||SOUNDS.alarm;
+  try{def.play(actx,actx.currentTime+0.05,clamp(vol,0.05,1))}catch(e){return false}
+  return true;
+}
+function previewSound(){
+  ensureAudio(function(ok){
+    if(!ok||!playSound(S.alert.sound,S.alert.vol,true))toast("Sound is blocked. Tap Play again and check that your ringer switch isn't on silent.");
+  });
+}
+function inQuiet(){
+  if(!S.alert.quiet)return false;
+  var a=(S.alert.qStart||"22:00").split(":"),b=(S.alert.qEnd||"07:00").split(":");
+  var s=(+a[0])*60+(+a[1]),e=(+b[0])*60+(+b[1]),d=new Date(),n=d.getHours()*60+d.getMinutes();
+  return s<=e?(n>=s&&n<e):(n>=s||n<e);
+}
+function levelOk(p){
+  var e=p&&p.event||"",lv=S.alert.level;
+  if(lv==="all")return true;
+  if(/Warning$/.test(e))return true;
+  return lv==="watches"&&/Watch$/.test(e);
+}
+function isTornado(p){return /Tornado Warning/.test(p&&p.event||"")}
+function persistHeard(){store.set("alHeard",AL.heard)}
+function evalPoint(feats){
+  var now=Date.now();
+  AL.mine=(feats||[]).map(function(f){var p=f.properties||{};return {id:f.id||p.id||(p.event+"|"+p.sent),p:p}}).filter(function(a){return levelOk(a.p)});
+  AL.mine.forEach(function(a){if(!AL.heard[a.id])AL.heard[a.id]={n:0,last:0,silenced:false,t:now}});
+  Object.keys(AL.heard).forEach(function(id){
+    if(!AL.mine.some(function(a){return a.id===id})&&now-(AL.heard[id].t||0)>12*3600000)delete AL.heard[id];
+  });
+  persistHeard();renderAlertBar();
+}
+function soundDue(){
+  if(!S.alert.on||!S.alert.enter)return;
+  var now=Date.now(),rep=S.alert.repeat*60000,due=[];
+  AL.mine.forEach(function(a){
+    var h=AL.heard[a.id];if(!h||h.silenced)return;
+    if(h.n===0||(rep>0&&now-h.last>=rep&&h.n<20))due.push(a);
+  });
+  if(!due.length)return;
+  var urgent=due.some(function(a){return isTornado(a.p)});
+  if(inQuiet()&&!urgent){due.forEach(function(a){var h=AL.heard[a.id];h.n=Math.max(h.n,1);h.last=now});persistHeard();return}
+  var ok=playSound(urgent&&S.alert.urgent?"siren":S.alert.sound,S.alert.vol);
+  if(ok){due.forEach(function(a){var h=AL.heard[a.id];h.n++;h.last=now});persistHeard()}
+  renderAlertBar();
+}
+function silenceAll(){
+  AL.mine.forEach(function(a){if(AL.heard[a.id])AL.heard[a.id].silenced=true});
+  persistHeard();renderAlertBar();
+}
+function renderAlertBar(){
+  var el=$("#alertbar");if(!el)return;
+  var live=AL.mine.filter(function(a){return AL.heard[a.id]&&!AL.heard[a.id].silenced});
+  if(!live.length){el.hidden=true;el.innerHTML="";return}
+  var names=live.slice(0,2).map(function(a){return a.p.event}).join(", ")+(live.length>2?" +"+(live.length-2):"");
+  var needSound=S.alert.on&&S.alert.enter&&!audioRunning();
+  el.hidden=false;
+  el.innerHTML='<button class="ab-main" id="abOpen"><b>'+esc(names)+'</b><span>at '+esc(S.loc.name.split(",")[0])+'</span></button>'+
+    (needSound?'<button class="ab-btn" id="abEnable">Enable sound</button>':'')+'<button class="ab-btn" id="abSilence">Silence</button>';
+}
+function checkEveryMs(){return (S.saver?Math.max(S.alert.checkMin,5):S.alert.checkMin)*60000}
+function checkAlertsIfDue(force){if(force||Date.now()-AL.checkedAt>=checkEveryMs())loadAlerts(reqId)}
+
+/* alert areas on the map */
+function ringHas(r,x,y){var inside=false;for(var i=0,j=r.length-1;i<r.length;j=i++){var xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside}return inside}
+function polyHas(p,x,y){if(!ringHas(p[0],x,y))return false;for(var k=1;k<p.length;k++)if(ringHas(p[k],x,y))return false;return true}
+function geomHas(g,x,y){
+  if(!g)return false;
+  if(g.type==="Polygon")return polyHas(g.coordinates,x,y);
+  if(g.type==="MultiPolygon")return g.coordinates.some(function(p){return polyHas(p,x,y)});
+  if(g.type==="GeometryCollection")return g.geometries.some(function(s){return geomHas(s,x,y)});
+  return false;
+}
+function warnColor(ev){
+  ev=ev||"";
+  if(/Tornado/.test(ev))return"#ff2d2d";
+  if(/Severe Thunderstorm/.test(ev))return"#ffa500";
+  if(/Flash Flood/.test(ev))return"#b34dff";
+  if(/Flood/.test(ev))return"#2bd1c4";
+  if(/Winter|Blizzard|Ice|Snow|Freez/.test(ev))return"#5aa9ff";
+  return"#ffd24d";
+}
+function warnList(){return WARN.feats.concat(MINE)}
+function drawAreas(){
+  if(!map)return;
+  if(WARN.layer){map.removeLayer(WARN.layer);WARN.layer=null}
+  if(!S.alert.showAreas)return;
+  var feats=warnList().filter(function(f){return f.geometry&&levelOk(f.properties)});
+  if(!feats.length)return;
+  WARN.layer=L.geoJSON({type:"FeatureCollection",features:feats},{pane:"warn",interactive:false,
+    style:function(f){var c=warnColor(f.properties.event);return {color:c,weight:2.5,fillColor:c,fillOpacity:0.14}}}).addTo(map);
+}
+function loadWarnAreas(){
+  if(!map||!S.alert.showAreas)return;
+  var ev=["Tornado Warning","Severe Thunderstorm Warning","Flash Flood Warning","Special Marine Warning","Snow Squall Warning","Extreme Wind Warning","Dust Storm Warning"];
+  getJSON("https://api.weather.gov/alerts/active?status=actual&message_type=alert,update&event="+ev.map(encodeURIComponent).join(",")).then(function(j){
+    WARN.feats=(j.features||[]).filter(function(f){return f.geometry&&f.properties});
+    WARN.at=Date.now();drawAreas();
+  }).catch(function(){});
+}
+function loadMineZones(feats){
+  if(!S.alert.showAreas){MINE=[];drawAreas();return}
+  var want=[];
+  (feats||[]).forEach(function(f){
+    var p=f.properties||{};
+    if(!f.geometry&&levelOk(p)&&p.affectedZones)p.affectedZones.slice(0,3).forEach(function(z){if(/^https:\/\/api\.weather\.gov\//.test(z))want.push({f:f,z:z})});
+  });
+  want=want.slice(0,4);
+  Promise.all(want.map(function(w){
+    return ZONES[w.z]?Promise.resolve(ZONES[w.z]):getJSON(w.z).then(function(j){ZONES[w.z]=j;return j}).catch(function(){return null});
+  })).then(function(zs){
+    MINE=[];
+    zs.forEach(function(z,i){if(z&&z.geometry)MINE.push({type:"Feature",id:(want[i].f.id||"")+"#"+i,geometry:z.geometry,properties:want[i].f.properties})});
+    drawAreas();
+  });
+}
+function onMapClick(e){
+  if(!S.alert.showAreas)return;
+  var seen={},hits=warnList().filter(function(f){
+    if(!f.geometry||!geomHas(f.geometry,e.latlng.lng,e.latlng.lat))return false;
+    var k=(f.properties&&f.properties.id)||f.id;if(seen[k])return false;seen[k]=1;return true;
+  });
+  if(!hits.length){hideTapCard();return}
+  showTapCard(hits);
+  if(S.alert.on&&S.alert.tap){
+    var urgent=hits.some(function(f){return isTornado(f.properties)});
+    playSound(urgent&&S.alert.urgent?"siren":S.alert.sound,S.alert.vol);
+  }
+}
+function showTapCard(hits){
+  var el=$("#tapCard");
+  el.innerHTML='<div class="tc-head"><b>'+hits.length+' alert area'+(hits.length>1?"s":"")+' here</b><button id="tcClose" aria-label="Close">✕</button></div>'+
+    hits.slice(0,5).map(function(f,i){
+      var p=f.properties,until=p.expires?" until "+new Date(p.expires).toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"}):"";
+      return '<details class="tc-item"'+(i===0?" open":"")+'><summary><i class="dot" style="background:'+warnColor(p.event)+'"></i>'+esc(p.event)+'<small>'+esc(until)+'</small></summary>'+
+        (p.headline?'<p><b>'+esc(p.headline)+'</b></p>':'')+(p.areaDesc?'<p>'+esc(p.areaDesc)+'</p>':'')+(p.description?'<p>'+esc(p.description)+'</p>':'')+(p.instruction?'<p>'+esc(p.instruction)+'</p>':'')+'</details>';
+    }).join("");
+  el.hidden=false;root.classList.add("card-open");
+}
+function hideTapCard(){var el=$("#tapCard");if(el){el.hidden=true;root.classList.remove("card-open")}}
+
+var wake=null;
+function applyWake(){
+  try{
+    if(S.alert.keepAwake&&navigator.wakeLock&&!document.hidden){
+      if(!wake)navigator.wakeLock.request("screen").then(function(l){wake=l;l.addEventListener("release",function(){wake=null})}).catch(function(){});
+    }else if(wake){wake.release();wake=null}
+  }catch(e){}
+}
+function renderAlertCfg(){
+  var sel=$("#a_sound");
+  if(!sel.options.length)sel.innerHTML=Object.keys(SOUNDS).map(function(k){return '<option value="'+k+'">'+esc(SOUNDS[k].label)+'</option>'}).join("");
+  document.querySelectorAll("#alertSheet [data-ak]").forEach(function(el){
+    var v=S.alert[el.dataset.ak];
+    if(el.type==="checkbox")el.checked=!!v;else if(el.type==="range")el.value=Math.round(v*100);else el.value=String(v);
+  });
+}
+
 /* ---------- chips ---------- */
 function renderChips(){
   $("#srcs").innerHTML=SOURCES.map(function(s){return '<button class="chip" role="radio" aria-checked="'+(s.id===S.src)+'" data-id="'+s.id+'">'+esc(s.label)+'</button>'}).join("");
@@ -632,7 +885,7 @@ function setLoc(loc){
   S.recents=[S.loc].concat(S.recents.filter(function(r){return key(r)!==key(S.loc)})).slice(0,6);
   store.set("recents",S.recents);
   closeModals();
-  FC=null;
+  FC=null;ALERTS=[];renderAlerts();AL.mine=[];AL.raw=[];MINE=[];hideTapCard();renderAlertBar();drawAreas();
   loadForecast();
   centerOnLoc();
   updateCoverage();
@@ -674,7 +927,7 @@ function search(v){
   }).catch(function(){toast("Search failed. Check your connection.")});
 }
 function openModal(id){$("#"+id).hidden=false}
-function closeModals(){$("#locSheet").hidden=true;$("#setSheet").hidden=true}
+function closeModals(){$("#locSheet").hidden=true;$("#setSheet").hidden=true;$("#alertSheet").hidden=true}
 
 /* ---------- sheet (collapsed, half, full) ---------- */
 var vis={collapsed:120,half:300,full:560},curVis=300,ready=false;
@@ -754,9 +1007,11 @@ function initMap(){
   map=L.map("map",{zoomControl:false,attributionControl:false,minZoom:3,maxZoom:10,worldCopyJump:true}).setView([S.loc.lat,S.loc.lon],z);
   L.control.attribution({prefix:false,position:"bottomright"}).addTo(map);
   map.createPane("radar").style.zIndex=300;
+  var wp=map.createPane("warn");wp.style.zIndex=350;wp.style.pointerEvents="none";
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:10,className:"basemap",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
   pin=L.circleMarker([S.loc.lat,S.loc.lon],{radius:6,color:"#ffffff",weight:2,fillColor:"#4fa3ff",fillOpacity:1}).addTo(map);
   map.on("zoomend",function(){store.set("zoom",map.getZoom())});
+  map.on("click",onMapClick);
   centerOnLoc();
 }
 function centerOnLoc(){
@@ -768,8 +1023,8 @@ function centerOnLoc(){
 function inUS(){var a=S.loc.lat,o=S.loc.lon;return a>17&&a<72&&o>-170&&o<-64}
 function updateCoverage(){
   var el=$("#radarStatus");
-  if(S.radar==="noaa"&&!inUS())el.textContent="NOAA radar covers the U.S. only. Switch to RainViewer here.";
-  else if(el.textContent.indexOf("NOAA radar covers")===0)el.textContent="";
+  if((S.radar==="noaa"||S.radar==="mrms")&&!inUS())el.textContent="This radar covers the U.S. only. Switch to RainViewer here.";
+  else if(el.textContent.indexOf("This radar covers")===0)el.textContent="";
 }
 function loadRV(){
   return getJSON("https://api.rainviewer.com/public/weather-maps.json").then(function(j){
@@ -786,6 +1041,20 @@ function loadNOAA(){
   }
   return Promise.resolve(out);
 }
+function loadMRMS(){
+  /* Archived MRMS composite reflectivity every 10 minutes (UTC, even minutes), plus the newest "latest" layer as the last frame. */
+  var step=2*60000,lag=8*60000,base=Math.floor((Date.now()-lag)/step)*step,out=[];
+  var base_url="https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/";
+  var attr='NOAA MRMS / <a href="https://mesonet.agron.iastate.edu/" target="_blank" rel="noopener">IEM</a>';
+  function p(n){return String(n).padStart(2,"0")}
+  for(var m=60;m>=10;m-=10){
+    var d=new Date(base-m*60000);
+    var stamp=d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+p(d.getUTCHours())+p(d.getUTCMinutes());
+    out.push({time:d.getTime(),url:base_url+"mrms::lcref-"+stamp+"/{z}/{x}/{y}.png",opt:{maxNativeZoom:8,attribution:attr}});
+  }
+  out.push({time:Date.now(),url:base_url+"q2-hsr/{z}/{x}/{y}.png",opt:{maxNativeZoom:8,attribution:attr}});
+  return Promise.resolve(out);
+}
 function clearRadar(){
   clearTimeout(stageT);stopLoop();
   layers.forEach(function(l){if(l)map.removeLayer(l)});
@@ -799,7 +1068,7 @@ function loadRadar(){
   if(!map)return;
   var id=++radarReq;
   $("#radarStatus").textContent="Loading radar…";
-  (S.radar==="noaa"?loadNOAA():loadRV()).then(function(f){
+  (S.radar==="noaa"?loadNOAA():S.radar==="mrms"?loadMRMS():loadRV()).then(function(f){
     if(id!==radarReq)return;
     if(!f.length)throw new Error("none");
     if(S.saver)f=f.filter(function(x,i){return (f.length-1-i)%2===0});
@@ -867,6 +1136,10 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   var ds=b.dataset;
   if(b.id==="retry"){loadForecast();return}
+  if(b.id==="abSilence"){silenceAll();return}
+  if(b.id==="abEnable"){ensureAudio(function(ok){if(ok)soundDue();renderAlertBar()});return}
+  if(b.id==="abOpen"){setSheet("half");$("#sbody").scrollTop=0;return}
+  if(b.id==="tcClose"){hideTapCard();return}
   if(b.closest("#srcs")){S.src=ds.id;store.set("src",S.src);renderChips();loadForecast();return}
   if(b.closest("#rsrcs")){S.radar=ds.id;store.set("radar",S.radar);renderRChips();$("#radarStatus").textContent="";loadRadar();return}
   if(b.closest("#cmpDays")){cmpDay=+ds.d;renderCmp();return}
@@ -896,7 +1169,7 @@ $("#closeLoc").addEventListener("click",closeModals);
 $("#hereBtn2").addEventListener("click",function(){closeModals();locate()});
 $("#setBtn").addEventListener("click",function(){renderSettings();openModal("setSheet")});
 $("#closeSet").addEventListener("click",closeModals);
-[$("#locSheet"),$("#setSheet")].forEach(function(m){m.addEventListener("click",function(e){if(e.target===m)closeModals()})});
+[$("#locSheet"),$("#setSheet"),$("#alertSheet")].forEach(function(m){m.addEventListener("click",function(e){if(e.target===m)closeModals()})});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModals()});
 $("#locate").addEventListener("click",locate);
 $("#q").addEventListener("input",function(e){
@@ -916,6 +1189,22 @@ $("#zin").addEventListener("click",function(){if(map)map.zoomIn()});
 $("#zout").addEventListener("click",function(){if(map)map.zoomOut()});
 $("#recenter").addEventListener("click",centerOnLoc);
 $("#cmp").addEventListener("toggle",function(){if($("#cmp").open&&!CMP_DATA)loadCompare()});
+$("#openAlertCfg").addEventListener("click",function(){closeModals();renderAlertCfg();openModal("alertSheet")});
+$("#closeAlertCfg").addEventListener("click",closeModals);
+$("#a_prev").addEventListener("click",previewSound);
+$("#alertSheet").addEventListener("input",function(e){
+  if(e.target.id==="a_vol"){S.alert.vol=(+e.target.value)/100;store.set("alert",S.alert)}
+});
+$("#alertSheet").addEventListener("change",function(e){
+  var el=e.target,k=el.dataset&&el.dataset.ak;if(!k)return;
+  var v=el.type==="checkbox"?el.checked:el.type==="range"?(+el.value)/100:el.dataset.num!=null?+el.value:el.value;
+  S.alert[k]=v;store.set("alert",S.alert);
+  if(k==="sound"||k==="vol")previewSound();
+  if(k==="level"){evalPoint(AL.raw);drawAreas()}
+  if(k==="showAreas"){if(v){loadWarnAreas();loadMineZones(AL.raw)}else{drawAreas();hideTapCard()}}
+  if(k==="keepAwake")applyWake();
+  if(k==="on"||k==="enter")renderAlertBar();
+});
 window.addEventListener("resize",measure);
 
 setInterval(function(){
@@ -924,6 +1213,15 @@ setInterval(function(){
   if(n-fcAt>10*60000)loadForecast();
   if(n-radarAt>10*60000)loadRadar();
 },60000);
+setInterval(function(){
+  if(document.hidden)return;
+  checkAlertsIfDue(false);
+  soundDue();
+  if(S.alert.showAreas&&!S.saver&&Date.now()-WARN.at>5*60000)loadWarnAreas();
+},15000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){applyWake();checkAlertsIfDue(false);soundDue();if(S.alert.showAreas&&Date.now()-WARN.at>5*60000)loadWarnAreas()}
+});
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){stopLoop();return}
   var lim=S.saver?30*60000:10*60000,n=Date.now();
@@ -938,6 +1236,7 @@ measure();
 renderChips();renderRChips();renderSaved();renderPeek();renderSunMoon();
 setPlaying(true);
 initMap();
+loadWarnAreas();applyWake();renderAlertBar();
 $("#locName").textContent=S.loc.name;
 if(hadLoc)loadForecast();else{$("#locName").textContent="Finding you…";locate();setTimeout(function(){if(!hadLoc){hadLoc=true;loadForecast()}},12000)}
 loadRadar();
